@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const B=require('./dist/box.js');const qr=require('./dist/vendor/qrcode.js');
+const ids=require('./dist/menu.js').items.map(m=>m.id);let n=0;const test=(label,fn)=>{fn();console.log('PASS',label);n++};
+const first=B.createDemoReading('M70',{rng:()=>.5});const token=B.encodeReading(first);const url=B.readingUrl(first,'https://example.test/?private=removed#fragment');
+test('generated box run is explicitly simulated',()=>assert.equal(first.s,'demo'));
+test('result URL round trip preserves the exact snapshot',()=>assert.deepEqual(B.parseReadingInput(url,[],'https://example.test',ids),first));
+test('another device can decode a result without shared browser history',()=>assert.equal(B.parseReadingInput(url,[],undefined,ids).id,first.id));
+test('shared data excludes added profile and name fields',()=>{const decoded=B.decodeReading(B.encodeReading({...first,profile:{name:'Secret',allergens:['milk']}}),ids);assert.equal(decoded.profile,undefined);assert.deepEqual(Object.keys(decoded).sort(),['at','g','h','id','m','s','t','v']);});
+test('a second run leaves the first encoded snapshot unchanged',()=>{const original=B.decodeReading(token,ids);const second=B.createDemoReading('M81',{rng:()=>.1});assert.notEqual(first.id,second.id);assert.deepEqual(B.decodeReading(token,ids),original);});
+test('an unknown menu ID is rejected while scanning',()=>assert.equal(B.decodeReading(B.encodeReading({...first,m:'M999'}),ids),null));
+test('malformed and oversized payloads are rejected',()=>{assert.equal(B.decodeReading('bad!'),null);assert.equal(B.decodeReading('A'.repeat(1500)),null);});
+test('non-demo hardware claims cannot be imported as genuine readings',()=>{const bad=Buffer.from(JSON.stringify({...first,s:'live'})).toString('base64url');assert.equal(B.decodeReading(bad,ids),null);});
+test('invalid measurement ranges cannot become a report',()=>{assert.throws(()=>B.encodeReading({...first,h:101}));assert.throws(()=>B.encodeReading({...first,t:Infinity}));});
+test('a pasted local run ID only resolves against known local history',()=>{assert.equal(B.parseReadingInput(first.id,[],undefined,ids),null);assert.equal(B.parseReadingInput(first.id,[first],undefined,ids).id,first.id);});
+test('old query/profile fields are excluded from generated result links',()=>{const u=new URL(url);assert.equal(u.searchParams.size,1);assert.equal(u.hash,'');assert.equal(u.searchParams.has('reading'),true);});
+test('freshness claims in extra payload fields are not trusted',()=>assert.equal(B.decodeReading(B.encodeReading({...first,freshness:'safe'}),ids).freshness,undefined));
+const q=qr(0,'M');q.addData(url);q.make();assert.ok(q.createSvgTag({cellSize:8,margin:32}).includes('<svg'));
+console.log(`${n} box-result checks passed.`);

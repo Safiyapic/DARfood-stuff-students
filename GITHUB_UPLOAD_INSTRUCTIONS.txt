@@ -1,0 +1,33 @@
+DARfood — upload the updated student and staff apps to GitHub
+
+1. Download and extract this ZIP on your computer.
+2. Open your DARfood GitHub repository.
+3. Choose Add file > Upload files.
+4. Drag the extracted files AND folders into GitHub. Upload the contents, not the ZIP itself.
+5. If GitHub shows matching files, the commit will update those paths. Use the commit message:
+   Add DARfood staff workspace and update student app
+6. Choose Commit changes.
+
+Check these files in GitHub after uploading:
+  README.md
+  STAFF_DEMO_GUIDE.md
+  dist/index.html             Student app
+  dist/staff.html             Staff app
+  dist/staff.js
+  dist/staff-store.js
+  dist/staff.css
+  test-staff.cjs
+
+Keep the dist/assets and dist/vendor folders: the apps need their images and QR generator.
+Do not move files out of dist. The HTML, scripts and assets use relative paths.
+The README contains the implementation notes, privacy limits and test commands.
+
+This package contains both apps and their complete source/assets. It excludes Git history,
+hosting account configuration, access tokens, runtime data and student profiles.
+
+These are browser-based hackathon prototypes. The staff/student views share local browser
+records. Use the staff export/import screens to transfer edited recipes to a second device.
+Box readings remain simulated. There is no staff authentication or server synchronization.
+
+This source ZIP is for reviewing and uploading code. Uploading it to GitHub does not by
+itself publish a website or change the already-published DARfood app.
